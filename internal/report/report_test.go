@@ -22,7 +22,9 @@ func TestSecretRedactionAndMaliciousEscaping(t *testing.T) {
 		filepath.Join(home, ".secret_rc"),
 	}
 
-	maliciousPath := filepath.Join(root, "<script>alert(1)</script>\x1b[31mRED\x1b[0m\x07bell.txt")
+	// The synthetic report payload deliberately contains literal markup; do not
+	// normalize the embedded forward slash as a host path separator on Windows.
+	maliciousPath := root + string(filepath.Separator) + "<script>alert(1)</script>\x1b[31mRED\x1b[0m\x07bell.txt"
 	cands := []classify.Candidate{
 		{
 			ResolvedPath:   maliciousPath,
