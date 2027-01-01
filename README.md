@@ -20,12 +20,14 @@ See `docs/platform-support-matrix.md` for official OS versions, feasibility deta
 ## Requirements
 - **Full Linux audit/verify:** Linux with unprivileged `ptrace` and user/network namespaces (`elsewhere doctor` exits `0` with `ready=true`)
 - **Go (primary / release binaries)**: Supported Go **`1.27.5`** or **`1.26.12`** (verified clean-room on `go1.27.5 linux/amd64`; `go 1.19` in `go.mod` is **legacy compatibility only**)
-- **`strace`** `5.10+` (verified on `6.1`)
-- **`bubblewrap`** (`bwrap`) `0.8+` (verified on `0.8.0`)
+- **Full Linux backend only:** `strace` `5.10+` (verified on `6.1`)
+- **Full Linux backend only:** `bubblewrap` (`bwrap`) `0.8+` (verified on `0.8.0`)
 - **`git`** (optional at runtime for tracked vs. untracked classification; required for Git integration tests; verified on `2.39.5`)
 - **Additional test/race prerequisites**: **Python 3** (`python3`, verified on `3.11.2`, for integration/resource tests) and a **C compiler (`gcc`)** (verified on `12.2.0`, required for `go test -race` / CGO)
 
 ## Quick Start
+
+For the full Linux backend:
 ```bash
 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o elsewhere ./cmd/elsewhere
 ./elsewhere doctor
@@ -49,6 +51,21 @@ Run against the bundled demo fixture:
   --confirm-rerun \
   -- /bin/sh ./demo_workload.sh
 ```
+
+For portable verification on Linux, macOS or Windows, use a trusted local project and an explicit project-local file. For example, from the repository root on Linux/macOS:
+
+```bash
+./elsewhere verify --workspace-copy --root ./testdata/fixtures --candidate required_config.txt --confirm-rerun -- /bin/sh -c 'test -s required_config.txt'
+```
+
+On Windows (PowerShell):
+
+```powershell
+go build -trimpath -buildvcs=false -o elsewhere.exe ./cmd/elsewhere
+.\elsewhere.exe verify --workspace-copy --root .\testdata\fixtures --candidate required_config.txt --confirm-rerun -- pwsh -NoProfile -Command "if ((Get-Item required_config.txt).Length -gt 0) { exit 0 } else { exit 1 }"
+```
+
+Both examples should exit 1 (confirmed behavioral dependence). Workspace-copy does not provide syscall tracing or OS-level isolation.
 
 ## Commands & Exit Codes
 - `elsewhere doctor [--json]` — Check Linux `strace` + `bwrap` readiness (fails closed `exit=2` on macOS/Windows)
@@ -82,7 +99,7 @@ ELSEWHERE tests **content dependence** on a single regular file by bind-mounting
 
 ## Clean-Room Verification & Baseline Replay
 ```bash
-unzip ELSEWHERE_v1.1.0-rc.5.zip
+git clone --branch v1.1.0 https://github.com/lowlevelbtw/elsewhere.git
 cd elsewhere
 sha256sum -c evidence/MANIFEST.sha256
 go vet ./...
@@ -95,7 +112,7 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /tmp/elsewhere ./cmd/elsewhe
 Full step-by-step instructions (including supported Go `1.27.5`/`1.26.12` receipts and prerequisites) are in `docs/supported-host-verification.md`. Baseline regression harnesses for unmodified prior archives (`rc.6` `E01`–`E09`, `rc.7` `R01`–`R14`, `rc.8` `RC9-G1`–`G3`) are in `cmd/elsewhere/` and logged in `evidence/`.
 
 ## Documentation & Legal
-- `CHANGELOG.md` — Revision history (`v0.1.0-rc.1` – `v1.1.0-rc.3`)
+- `CHANGELOG.md` — Revision history (`v0.1.0-rc.1` – `v1.1.0`)
 - `LICENSE` & `THIRD_PARTY_NOTICES.md` — MIT License (`lowlevelbtw`), zero Go dependencies, out-of-process runtime tools
 - `docs/` — `architecture.md`, `limitations.md`, `threat-model.md`, `evidence-schema.md`, `supported-host-verification.md`, `platform-support-matrix.md`
 - `evidence/` — Acceptance matrix, defect register, evidence ledger, Go 1.27.5 receipts, cross-platform build receipt, third-party compatibility receipts, naming/licensing audit, sample reports, and SHA-256 manifest

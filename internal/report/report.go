@@ -21,7 +21,7 @@ import (
 
 const (
 	SchemaVersion         = "1.0"
-	ToolVersion           = "1.1.0-rc.5"
+	ToolVersion           = "1.1.0"
 	DefaultMaxReportBytes = 4 * 1024 * 1024
 )
 

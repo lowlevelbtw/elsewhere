@@ -2,6 +2,13 @@
 
 All notable changes to ELSEWHERE are documented in this file.
 
+## [1.1.0] — 2027-01-01
+
+- Stable release for the verified capability tiers: full Linux x86-64; portable workspace-copy verification and reporting on Linux ARM64, macOS Intel/Apple Silicon and Windows x86-64/ARM64.
+- Native CI exposed and corrected Windows ACL trustee identity handling, POSIX trace-path parsing on Windows, macOS workspace-path fixture resolution and a platform-dependent escaping test fixture. Original Linux tracing behavior and report schema remain intact.
+- Full Linux ARM64 tracing/isolation and WSL2 are unverified and remain outside the stable support claim. The portable mode is a trusted-workload experiment, not a security sandbox.
+- See [native CI receipt](evidence/native-ci-receipt.md) for the actual pre-release job results and remaining host-dependent gate.
+
 ## [1.1.0-rc.5] — 2027-01-01 (Workspace-Copy Release-Blocker Closure — Linux x86-64 READY; Non-x86-64/macOS/Windows/WSL2 HOLD)
 ### Narrow Release-Blocker Corrections (Strict Change Boundary)
 - **Pre-Cleanup Experimental-Workspace Assertions (`internal/runner/runner.go`, `internal/runner/workspace_copy.go`, `internal/experiment/experiment.go`):** Added `RunConfig.AfterRun` so `--oracle` assertions in `--workspace-copy` mode execute inside the live disposable experimental workspace **before** cleanup rather than against the untouched original project root (`TestRunWorkspaceCopy_AfterRunInspectsLiveWorkspaceBeforeCleanup`, `TestWorkspaceCopy_OracleEvaluatesExperimentalWorkspaceBeforeCleanup`).
