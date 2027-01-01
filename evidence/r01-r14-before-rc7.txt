@@ -1,0 +1,48 @@
+=== RUN   TestR01_MalformedSyscallRecordMarksIncomplete
+    r01_r14_regression_test.go:24: R01 FAIL: malformed syscall record followed by exit marker yielded Complete=true
+--- FAIL: TestR01_MalformedSyscallRecordMarksIncomplete (0.00s)
+=== RUN   TestR02_UnresolvedChdirInvalidatesCachedCWD
+    r01_r14_regression_test.go:35: R02 FAIL: relative path after unresolved chdir was falsely attributed to old cwd: {PID:10 Syscall:openat LexicalPath:rel.txt ResolvedPath:/old/dir/rel.txt AccessType:read Success:true Errno: Unresolved:false Reason: Deleted:false}
+--- FAIL: TestR02_UnresolvedChdirInvalidatesCachedCWD (0.00s)
+=== RUN   TestR03_EmptyLexicalPathPreservedOnDirfdMetadata
+    r01_r14_regression_test.go:55: R03 FAIL: empty lexical path was replaced with "/work/app/cfg.txt"
+--- FAIL: TestR03_EmptyLexicalPathPreservedOnDirfdMetadata (0.00s)
+=== RUN   TestR04_AbnormalOracleTerminationIsInconclusive
+    r01_r14_regression_test.go:83: R04 FAIL: signal-killed oracle yielded status=no_effect_observed (reason=no outcome change observed under empty-file mask: baseline/masked/restored=exit=0,oracle=-1), want inconclusive
+--- FAIL: TestR04_AbnormalOracleTerminationIsInconclusive (0.00s)
+=== RUN   TestR05_SymlinkClassificationOrderIndependent
+    r01_r14_regression_test.go:104: R05 FAIL: symlink resolution depended on event order: fail-first=[{ResolvedPath:/tmp/TestR05_SymlinkClassificationOrderIndependent2037071378/001/link.txt LexicalAliases:[] AccessTypes:[read write_attempt] Classification:untracked_project_file Explanation:Project file (git index unavailable) Succeeded:true FailedOnly:false Errnos:[EROFS] Maskable:true MaskSkipReason: Deleted:false}] ok-first=[{ResolvedPath:/tmp/TestR05_SymlinkClassificationOrderIndependent2037071378/001/real.txt LexicalAliases:[/tmp/TestR05_SymlinkClassificationOrderIndependent2037071378/001/link.txt] AccessTypes:[read write_attempt] Classification:untracked_project_file Explanation:Project file (git index unavailable) Succeeded:true FailedOnly:false Errnos:[EROFS] Maskable:true MaskSkipReason: Deleted:false}]
+--- FAIL: TestR05_SymlinkClassificationOrderIndependent (0.00s)
+=== RUN   TestR06_DeletedObservationNotMaskable
+    r01_r14_regression_test.go:119: R06 FAIL: deleted observation was marked maskable=true: [{ResolvedPath:/tmp/TestR06_DeletedObservationNotMaskable1156120693/001/reused.txt LexicalAliases:[] AccessTypes:[read] Classification:untracked_project_file Explanation:Project file (git index unavailable) Succeeded:true FailedOnly:false Errnos:[] Maskable:true MaskSkipReason: Deleted:true}]
+--- FAIL: TestR06_DeletedObservationNotMaskable (0.00s)
+=== RUN   TestR07_GitUnavailableDistinctFromUntracked
+    r01_r14_regression_test.go:134: R07 FAIL: non-repo project file with unavailable git index was labeled untracked_project_file: [{ResolvedPath:/tmp/TestR07_GitUnavailableDistinctFromUntracked1361367885/001/plain.txt LexicalAliases:[] AccessTypes:[read] Classification:untracked_project_file Explanation:Project file (git index unavailable) Succeeded:true FailedOnly:false Errnos:[] Maskable:true MaskSkipReason: Deleted:false}]
+--- FAIL: TestR07_GitUnavailableDistinctFromUntracked (0.00s)
+=== RUN   TestR08_NegativeAndContradictoryTraceCountsRejected
+    r01_r14_regression_test.go:150: R08 FAIL (negative_events): contradictory/negative trace counts accepted
+--- FAIL: TestR08_NegativeAndContradictoryTraceCountsRejected (0.00s)
+=== RUN   TestR09_AbsentRequiredArraysRejected
+    r01_r14_regression_test.go:162: R09 FAIL: report missing required arrays was accepted by ReadJSON
+--- FAIL: TestR09_AbsentRequiredArraysRejected (0.00s)
+=== RUN   TestR10_DefinitiveExperimentRequiresMatchedPhasesAndIntegrity
+    r01_r14_regression_test.go:174: R10 FAIL: definitive confirmed experiment without matched phases or original_intact was accepted
+--- FAIL: TestR10_DefinitiveExperimentRequiresMatchedPhasesAndIntegrity (0.00s)
+=== RUN   TestR11_OraclePreservesQuotedEmptyArgument
+    r01_r14_regression_test.go:185: R11 FAIL: expected 4 args with two empty strings, got []string{"/bin/echo", "ok"}
+--- FAIL: TestR11_OraclePreservesQuotedEmptyArgument (0.00s)
+=== RUN   TestR12_OracleRejectsMalformedTrailingEscape
+    r01_r14_regression_test.go:192: R12 FAIL: dangling trailing escape accepted as []string{"/bin/echo", "foo"}
+--- FAIL: TestR12_OracleRejectsMalformedTrailingEscape (0.00s)
+=== RUN   TestR13_ReportSubcommandRejectsExtraPositionalArgs
+    r01_r14_regression_test.go:207: R13 FAIL: report subcommand accepted extra positional arg and returned exit 0, want 2
+--- FAIL: TestR13_ReportSubcommandRejectsExtraPositionalArgs (0.00s)
+=== RUN   TestR14_StdoutJSONEnforcesReportSizeCap
+    r01_r14_regression_test.go:225: R14 FAIL: oversized compact JSON stdout accepted (11120965 bytes)
+--- FAIL: TestR14_StdoutJSONEnforcesReportSizeCap (0.14s)
+=== RUN   TestSubcommandHelpExitsZero
+    r01_r14_regression_test.go:239: HELP FAIL: doctor --help exited 2, want 0
+--- FAIL: TestSubcommandHelpExitsZero (0.00s)
+FAIL
+FAIL	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.153s
+FAIL

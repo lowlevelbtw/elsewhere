@@ -1,0 +1,212 @@
+# ELSEWHERE v1.0.0 Owner-Authorized Third-Party Compatibility Validation Receipt
+# Policy: Ordinary local compatibility verification only on reviewed, pinned MIT releases
+#         using non-sensitive local fixtures. Zero security testing, external submissions,
+#         or modifications to upstream repositories.
+# Note:   Workspace placed under $HOME (not /tmp) because bwrap mounts a fresh --tmpfs /tmp.
+
+=== 1A. BurntSushi/toml v1.6.0 — audit tomlv on tracked _example/example.toml ===
+EXIT_CODE=0 DURATION=0.026s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-a2c338b28bd6 | Platform: linux/amd64 | Mode: audit
+Overall Status: observed
+Reason: audit observed runtime file accesses without masking reruns
+Trace: complete=true truncated=false processes=5 events=7 unresolved=0
+
+Observed Candidates (2):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/tomlv (read/meta, maskable=true)
+  [tracked_project_file] <PROJECT_ROOT>/_example/example.toml (read/meta, maskable=true)
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 1B. BurntSushi/toml v1.6.0 — verify tomlv (empty TOML valid -> no_effect_observed) ===
+EXIT_CODE=0 DURATION=0.039s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-a2c338b28bd6 | Platform: linux/amd64 | Mode: verify
+Overall Status: no_effect_observed
+Reason: no behavioral change observed under verified empty-file masking for this workload
+Trace: complete=true truncated=false processes=4 events=7 unresolved=0
+
+Observed Candidates (2):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/tomlv (read/meta, maskable=true)
+  [tracked_project_file] <PROJECT_ROOT>/_example/example.toml (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/_example/example.toml | status=no_effect_observed | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: no outcome change observed under empty-file mask: baseline/masked/restored=exit=0
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 1C. BurntSushi/toml v1.6.0 — verify tomlv -types checked for key 'title' (-> confirmed_behavioral_dependence) ===
+EXIT_CODE=1 DURATION=0.051s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-20b40b2e19b9 | Platform: linux/amd64 | Mode: verify
+Overall Status: confirmed_behavioral_dependence
+Reason: at least one candidate showed repeatable behavioral dependence under verified masking
+Trace: complete=true truncated=false processes=6 events=69 unresolved=0
+
+Observed Candidates (3):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/tomlv (read/meta, maskable=true)
+  [untracked_project_file] <PROJECT_ROOT> (read/meta, maskable=false)
+  [tracked_project_file] <PROJECT_ROOT>/_example/example.toml (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/_example/example.toml | status=confirmed_behavioral_dependence | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=1
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 2A. pelletier/go-toml v2.2.4 — audit tomljson on non-sensitive local fixture ===
+EXIT_CODE=0 DURATION=0.012s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-8b04254fb3f1 | Platform: linux/amd64 | Mode: audit
+Overall Status: observed
+Reason: audit observed runtime file accesses without masking reruns
+Trace: complete=true truncated=false processes=5 events=6 unresolved=0
+
+Observed Candidates (2):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/tomljson (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_config.toml (read/meta, maskable=true)
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 2B. pelletier/go-toml v2.2.4 — verify tomljson checked for 'compat-fixture' (-> confirmed_behavioral_dependence) ===
+EXIT_CODE=1 DURATION=0.042s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-655acba1b26b | Platform: linux/amd64 | Mode: verify
+Overall Status: confirmed_behavioral_dependence
+Reason: at least one candidate showed repeatable behavioral dependence under verified masking
+Trace: complete=true truncated=false processes=6 events=68 unresolved=0
+
+Observed Candidates (3):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/tomljson (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT> (read/meta, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_config.toml (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/sample_config.toml | status=confirmed_behavioral_dependence | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=1
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 3A. jqlang/jq jq-1.8.1 — audit jq -e -f sample_filter.jq sample_data.json ===
+EXIT_CODE=0 DURATION=0.011s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-68347faf5b35 | Platform: linux/amd64 | Mode: audit
+Overall Status: observed
+Reason: audit observed runtime file accesses without masking reruns
+Trace: complete=true truncated=false processes=1 events=51 unresolved=0
+
+Observed Candidates (13):
+  [external_user_file] /home (failed-lookup, maskable=false)
+  [external_user_file] <HOME> (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/elsewhere-compat-v100 (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/jq-1.8.1 (read/meta, maskable=true)
+  [external_user_file] /tmp (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1866385130 (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1866385130/home (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1866385130/home/.jq (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1866385130/home/jq (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1866385130/home/jq/main.jq (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT> (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_data.json (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_filter.jq (read/meta, maskable=true)
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 3B. jqlang/jq jq-1.8.1 — verify masking sample_data.json (exit 0 -> exit 4 -> confirmed_behavioral_dependence) ===
+EXIT_CODE=1 DURATION=0.037s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-68347faf5b35 | Platform: linux/amd64 | Mode: verify
+Overall Status: confirmed_behavioral_dependence
+Reason: at least one candidate showed repeatable behavioral dependence under verified masking
+Trace: complete=true truncated=false processes=1 events=51 unresolved=0
+
+Observed Candidates (13):
+  [external_user_file] /home (failed-lookup, maskable=false)
+  [external_user_file] <HOME> (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/elsewhere-compat-v100 (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/jq-1.8.1 (read/meta, maskable=true)
+  [external_user_file] /tmp (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1498829364 (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1498829364/home (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1498829364/home/.jq (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1498829364/home/jq (failed-lookup, maskable=false)
+  [external_user_file] /tmp/elsewhere-run-1498829364/home/jq/main.jq (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT> (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_data.json (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_filter.jq (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/sample_data.json | status=confirmed_behavioral_dependence | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=4
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 4A. spf13/viper v1.19.0 — audit unmodified viper.test -test.run ^TestReadInConfig$ ===
+EXIT_CODE=0 DURATION=0.017s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-f5126f518f55 | Platform: linux/amd64 | Mode: audit
+Overall Status: observed
+Reason: audit observed runtime file accesses without masking reruns
+Trace: complete=true truncated=false processes=6 events=12 unresolved=0
+
+Observed Candidates (1):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/viper.test (read/meta, maskable=true)
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== 4B. spf13/viper v1.19.0 — verify viper.ReadInConfig on non-sensitive local fixture (-> confirmed_behavioral_dependence) ===
+EXIT_CODE=1 DURATION=0.046s
+ELSEWHERE v1.0.0 (schema 1.0)
+Workload: wl-5c0ed1669841 | Platform: linux/amd64 | Mode: verify
+Overall Status: confirmed_behavioral_dependence
+Reason: at least one candidate showed repeatable behavioral dependence under verified masking
+Trace: complete=true truncated=false processes=5 events=13 unresolved=0
+
+Observed Candidates (2):
+  [external_user_file] <HOME>/elsewhere-compat-v100/bins/viper-probe (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/sample_config.toml (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/sample_config.toml | status=confirmed_behavioral_dependence | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=1
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+
+=== UPSTREAM REPOSITORY CLEANLINESS CHECK (git status --porcelain) ===
+BurntSushi_toml: HEAD=52534926c55b4cd85b05aee90569dd0668b8cf30 git_status=CLEAN
+pelletier_go-toml: HEAD=ee07c9203b72060f12e31c04ace80e8a187d5a67 git_status=CLEAN
+jqlang_jq: HEAD=4467af7068b1bcd7f882defff6e7ea674c5357f4 git_status=CLEAN
+spf13_viper: HEAD=b9733f03ad014259d08f405c13e3d7f469fa1a8e git_status=CLEAN

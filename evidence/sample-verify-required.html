@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ELSEWHERE Report — wl-2b1a2d640e56</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; line-height: 1.5; }
+h1, h2 { color: #111827; }
+.meta { background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; }
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600; font-size: 0.85rem; background: #e5e7eb; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #d1d5db; padding: 0.5rem; text-align: left; word-break: break-all; }
+th { background: #f9fafb; }
+</style>
+</head>
+<body>
+<h1>ELSEWHERE Evidence Report</h1>
+<div class="meta">
+  <div><strong>Workload:</strong> wl-2b1a2d640e56 | <strong>Tool:</strong> v1.1.0-rc.5 (schema 1.0) | <strong>Platform:</strong> linux/amd64</div>
+  <div><strong>Overall Status:</strong> <span class="badge">confirmed_behavioral_dependence</span> — at least one candidate showed repeatable behavioral dependence under verified masking</div>
+  <div><strong>Trace:</strong> complete=true, truncated=false, processes=4, events=135, unresolved=0</div>
+</div>
+
+<h2>Verification Experiments</h2>
+<table>
+<thead><tr><th>ID</th><th>Candidate</th><th>Intervention</th><th>Status</th><th>Intact</th><th>Reason</th></tr></thead>
+<tbody>
+
+<tr><td>exp-001</td><td>&lt;PROJECT_ROOT&gt;/required_config.txt</td><td>ro_bind_empty_file</td><td>confirmed_behavioral_dependence</td><td>true</td><td>repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=1</td></tr>
+
+</tbody>
+</table>
+
+
+<h2>Observed Candidates</h2>
+<table>
+<thead><tr><th>Classification</th><th>Path Alias</th><th>Access</th><th>Succeeded</th><th>Maskable</th><th>Explanation</th></tr></thead>
+<tbody>
+
+<tr><td>external_user_file</td><td>&lt;HOME&gt;/go-sdk/go1.27.5/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>&lt;HOME&gt;/go-sdk/go1.27.5/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/opt/spark/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/opt/spark/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/bun/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/bun/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/cargo/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/cargo/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/deno/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/deno/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/go-path/bin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/go-path/bin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/sbin/cat</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>external_user_file</td><td>/usr/local/sbin/dirname</td><td>metadata </td><td>false</td><td>false</td><td>External file outside project root (failed lookup)</td></tr>
+
+<tr><td>project_file_git_unavailable</td><td>&lt;PROJECT_ROOT&gt;</td><td>metadata </td><td>true</td><td>false</td><td>Project file (git index unavailable)</td></tr>
+
+<tr><td>project_file_git_unavailable</td><td>&lt;PROJECT_ROOT&gt;/demo_workload.sh</td><td>read </td><td>true</td><td>true</td><td>Project file (git index unavailable)</td></tr>
+
+<tr><td>project_file_git_unavailable</td><td>&lt;PROJECT_ROOT&gt;/optional_cache.txt</td><td>metadata read </td><td>true</td><td>true</td><td>Project file (git index unavailable)</td></tr>
+
+<tr><td>project_file_git_unavailable</td><td>&lt;PROJECT_ROOT&gt;/required_config.txt</td><td>metadata </td><td>true</td><td>true</td><td>Project file (git index unavailable)</td></tr>
+
+</tbody>
+</table>
+
+<h2>Limitations</h2>
+<ul>
+<li>Observed file access is not proof of behavioral dependence without a matched verification experiment.</li><li>Portability risk is a separate interpretation from behavioral dependence.</li><li>Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.</li>
+</ul>
+</body>
+</html>

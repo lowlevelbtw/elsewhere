@@ -1,0 +1,109 @@
+=== ELSEWHERE v1.1.0-rc.5 Go 1.27.5 CLI & Build Receipt ===
+Go: go version go1.27.5 linux/amd64
+-rwxr-xr-x 1 spark spark 7395400 Jan  1 07:34 /tmp/elsewhere-rc5
+cf60a7b088b43067485a2417a47f98d3fcab48192414dc8f2a9fd9874dcd76cf  /tmp/elsewhere-rc5
+
+1) --version:
+elsewhere 1.1.0-rc.5
+2) doctor --json:
+{"os":"linux","arch":"amd64","kernel":"Linux 6.12.105+ x86_64","go_version":"go1.27.5","strace_path":"/usr/bin/strace","strace_version":"strace -- version 6.1","strace_flags_ok":true,"bwrap_path":"/usr/bin/bwrap","bwrap_version":"bubblewrap 0.8.0","git_path":"/usr/bin/git","git_version":"git version 2.39.5","strace_probe_ok":true,"bwrap_probe_ok":true,"net_unshare_ok":true,"mask_probe_ok":true,"original_intact":true,"checks":{"bwrap":"ok","bwrap_mask_net":"ok","git":"ok","original_intact":"ok","strace":"ok","strace_probe":"ok (1 process log(s), full syscall filter validated)"},"ready":true}
+3) subcommand --help (4x):
+Usage of doctor:
+  -json
+    	output JSON
+doctor --help exit=0
+Usage of audit:
+  -export-raw-trace string
+    	opt-in export of raw strace logs to directory (0600)
+  -html string
+    	write self-contained HTML report to file (0600)
+  -include-system
+    	include declared_system_runtime entries in report
+  -json
+    	print JSON report to stdout
+  -keep-net
+    	do not unshare network namespace
+  -max-candidates int
+    	maximum candidates to report (default 200)
+  -max-trace-bytes int
+    	maximum strace byte budget (default 67108864)
+  -output string
+    	write JSON report to file (0600)
+  -pretty
+    	pretty-print JSON output
+  -root string
+    	project root directory (required)
+  -timeout duration
+    	per-run timeout (default 30s)
+audit --help exit=0
+Usage of verify:
+  -candidate value
+    	regular file path to mask and verify (required; repeatable)
+  -check-isolation
+    	compare isolated baseline against an unisolated reference run
+  -confirm-rerun
+    	explicit consent to rerun the workload for matched verification
+  -expected-exit int
+    	expected baseline exit code (-1 disables check) (default -1)
+  -export-raw-trace string
+    	opt-in export of raw strace logs to directory (0600)
+  -html string
+    	write self-contained HTML report to file (0600)
+  -include-system
+    	include declared_system_runtime entries in report
+  -json
+    	print JSON report to stdout
+  -keep-net
+    	do not unshare network namespace
+  -max-candidates int
+    	maximum candidates to report (default 200)
+  -max-trace-bytes int
+    	maximum strace byte budget (default 67108864)
+  -oracle string
+    	optional oracle executable path (receives ELSEWHERE_WORKLOAD_EXIT_CODE)
+  -output string
+    	write JSON report to file (0600)
+  -pretty
+    	pretty-print JSON output
+  -root string
+    	project root directory (required)
+  -timeout duration
+    	per-run timeout (default 30s)
+  -workspace-copy
+    	portable cross-platform verification using disposable workspace copies (project-local regular files only; no kernel tracing or network isolation)
+  -yes
+    	alias for --confirm-rerun
+verify --help exit=0
+Usage of report:
+  -html string
+    	write self-contained HTML report to file (0600)
+  -input string
+    	path to v1 JSON report file (required)
+  -json
+    	output JSON
+  -pretty
+    	pretty-print JSON output
+report --help exit=0
+4) audit:
+audit exit=0 mode=600
+5) verify missing consent:
+missing_consent exit=2
+6) verify Linux bwrap required:
+linux_verify_required exit=1 mode=600
+7) verify Linux bwrap optional:
+linux_verify_optional exit=0 mode=600
+8) verify --workspace-copy required:
+workspace_copy_required exit=1 mode=600
+9) verify --workspace-copy optional:
+workspace_copy_optional exit=0 mode=600
+10) report --pretty on workspace-copy JSON:
+report exit=0
+
+11) Legacy Go 1.19.8 compatibility check:
+go version go1.19.8 linux/amd64
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	4.107s
+ok  	github.com/lowlevelbtw/elsewhere/internal/classify	0.027s
+ok  	github.com/lowlevelbtw/elsewhere/internal/experiment	0.719s
+ok  	github.com/lowlevelbtw/elsewhere/internal/report	0.033s
+ok  	github.com/lowlevelbtw/elsewhere/internal/runner	0.098s
+ok  	github.com/lowlevelbtw/elsewhere/internal/trace	0.007s

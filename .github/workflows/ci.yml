@@ -1,0 +1,236 @@
+name: CI
+
+on:
+  push:
+    branches: [main, test/rc5-native-validation]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_arm64:
+        description: "Probe the unverified full ARM64 backend (requires compatible host)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux-amd64:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.27 / 1.26 = supported release toolchains; 1.19 = legacy compatibility only
+        go-version: ["1.27", "1.26", "1.19"]
+    steps:
+      - name: Check out exact public verification candidate
+        shell: bash
+        env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          VERIFY_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 "https://github.com/$VERIFY_REPO.git" .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - name: Install Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y strace bubblewrap python3 git gcc
+      - name: Preflight doctor check
+        run: go run ./cmd/elsewhere doctor
+      - name: Vet
+        run: go vet ./...
+      - name: Unit and integration tests
+        run: go test -count=1 -v ./...
+      - name: Race detector
+        run: go test -count=1 -race ./...
+      - name: Clean build
+        run: CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /tmp/elsewhere ./cmd/elsewhere
+
+  test-linux-arm64-portable:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out exact public verification candidate
+        shell: bash
+        env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          VERIFY_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 "https://github.com/$VERIFY_REPO.git" .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Install Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y strace bubblewrap python3 git gcc
+      - name: Confirm native ARM64 and run portable checks
+        run: |
+          test "$(go env GOARCH)" = arm64
+          go vet ./...
+          go test -count=1 ./internal/report ./internal/trace ./internal/classify
+          go test -count=1 -run "TestIsWithinRoot_|TestCopyWorkspaceTree_|TestRunWorkspaceCopy_" ./internal/runner
+          go test -count=1 -run "TestWorkspaceCopy_|TestSubcommandHelpExitsZero|TestCrossPlatform_ReportUnicodeAndWindowsPaths" ./cmd/elsewhere
+      - name: Clean portable build
+        run: CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /tmp/elsewhere ./cmd/elsewhere
+
+  test-linux-arm64-full-unverified:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_arm64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out exact public verification candidate
+        shell: bash
+        env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          VERIFY_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 "https://github.com/$VERIFY_REPO.git" .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Install Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y strace bubblewrap python3 git gcc
+      - name: Preflight doctor check (full Linux backend)
+        run: go run ./cmd/elsewhere doctor --json
+      - name: Vet
+        run: go vet ./...
+      - name: Unit and integration tests
+        run: go test -count=1 -v ./...
+      - name: Race detector
+        run: go test -count=1 -race ./...
+      - name: Clean build
+        run: CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /tmp/elsewhere ./cmd/elsewhere
+
+  test-macos-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out exact public verification candidate
+        shell: bash
+        env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          VERIFY_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 "https://github.com/$VERIFY_REPO.git" .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Vet
+        run: go vet ./...
+      - name: Confirm native architecture
+        run: test "$(go env GOARCH)" = "${{ matrix.arch }}"
+      - name: Portable unit, privacy, fail-closed & workspace-copy verify tests
+        run: |
+          go test -count=1 -v ./internal/report ./internal/trace
+          go test -count=1 -v -run "TestIsWithinRoot_|TestCopyWorkspaceTree_|TestRunWorkspaceCopy_" ./internal/runner
+          go test -count=1 -v -run "TestCrossPlatform_|TestWorkspaceCopy_|TestE09_ReportReplacementPermissionsEnforces0600|TestSubcommandHelpExitsZero" ./cmd/elsewhere
+      - name: Clean build, fail-closed checks & live --workspace-copy verification
+        run: |
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /tmp/elsewhere ./cmd/elsewhere
+          /tmp/elsewhere audit --help
+          /tmp/elsewhere verify --help
+          set +e
+          /tmp/elsewhere doctor --json
+          rc_doc=$?
+          /tmp/elsewhere audit --root ./testdata/fixtures -- /bin/echo hi
+          rc_aud=$?
+          /tmp/elsewhere verify --root ./testdata/fixtures --candidate ./testdata/fixtures/required_config.txt --confirm-rerun -- /bin/echo hi
+          rc_ver=$?
+          /tmp/elsewhere verify --workspace-copy --root ./testdata/fixtures --candidate ./testdata/fixtures/required_config.txt --confirm-rerun -- /bin/sh -c 'test -s required_config.txt'
+          rc_wc_req=$?
+          /tmp/elsewhere verify --workspace-copy --root ./testdata/fixtures --candidate ./testdata/fixtures/optional_cache.txt --confirm-rerun -- /bin/sh -c 'test -s required_config.txt'
+          rc_wc_opt=$?
+          set -e
+          test "$rc_doc" -eq 2
+          test "$rc_aud" -eq 2
+          test "$rc_ver" -eq 2
+          test "$rc_wc_req" -eq 1
+          test "$rc_wc_opt" -eq 0
+          /tmp/elsewhere report --input evidence/sample-audit.json --pretty
+
+  test-windows-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: amd64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out exact public verification candidate
+        shell: bash
+        env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          VERIFY_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 "https://github.com/$VERIFY_REPO.git" .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Vet
+        shell: pwsh
+        run: |
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { throw "go vet failed with exit code $LASTEXITCODE" }
+      - name: Confirm native architecture
+        shell: pwsh
+        run: |
+          if ((go env GOARCH) -ne "${{ matrix.arch }}") { throw "Unexpected Go architecture" }
+      - name: Portable unit, native Windows ACL privacy, fail-closed & workspace-copy verify tests
+        shell: pwsh
+        run: |
+          go test -count=1 -v ./internal/report ./internal/trace
+          if ($LASTEXITCODE -ne 0) { throw "internal/report+trace tests failed with exit code $LASTEXITCODE" }
+          go test -count=1 -v -run "TestIsWithinRoot_|TestCopyWorkspaceTree_|TestRunWorkspaceCopy_" ./internal/runner
+          if ($LASTEXITCODE -ne 0) { throw "internal/runner workspace-copy tests failed with exit code $LASTEXITCODE" }
+          go test -count=1 -v -run "TestCrossPlatform_|TestWorkspaceCopy_|TestE09_ReportReplacementPermissionsEnforces0600|TestSubcommandHelpExitsZero" ./cmd/elsewhere
+          if ($LASTEXITCODE -ne 0) { throw "cmd/elsewhere cross-platform/privacy/workspace-copy tests failed with exit code $LASTEXITCODE" }
+      - name: Clean build, fail-closed checks & live --workspace-copy verification
+        shell: pwsh
+        run: |
+          $env:CGO_ENABLED="0"
+          go build -trimpath -buildvcs=false -o "$env:TEMP\elsewhere.exe" ./cmd/elsewhere
+          if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" audit --help
+          if ($LASTEXITCODE -ne 0) { throw "Expected audit --help exit 0, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" verify --help
+          if ($LASTEXITCODE -ne 0) { throw "Expected verify --help exit 0, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" doctor --json
+          if ($LASTEXITCODE -ne 2) { throw "Expected doctor exit code 2 on Windows, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" audit --root .\testdata\fixtures -- cmd.exe /C echo hi
+          if ($LASTEXITCODE -ne 2) { throw "Expected audit exit code 2 on Windows, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" verify --root .\testdata\fixtures --candidate .\testdata\fixtures\required_config.txt --confirm-rerun -- cmd.exe /C echo hi
+          if ($LASTEXITCODE -ne 2) { throw "Expected verify exit code 2 on Windows, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" verify --workspace-copy --root .\testdata\fixtures --candidate .\testdata\fixtures\required_config.txt --confirm-rerun -- pwsh -NoProfile -Command "if ((Get-Item required_config.txt).Length -gt 0) { exit 0 } else { exit 1 }"
+          if ($LASTEXITCODE -ne 1) { throw "Expected verify --workspace-copy required exit code 1 on Windows, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" verify --workspace-copy --root .\testdata\fixtures --candidate .\testdata\fixtures\optional_cache.txt --confirm-rerun -- pwsh -NoProfile -Command "if ((Get-Item required_config.txt).Length -gt 0) { exit 0 } else { exit 1 }"
+          if ($LASTEXITCODE -ne 0) { throw "Expected verify --workspace-copy optional exit code 0 on Windows, got $LASTEXITCODE" }
+          & "$env:TEMP\elsewhere.exe" report --input evidence\sample-audit.json --pretty
+          if ($LASTEXITCODE -ne 0) { throw "Expected report exit code 0 on Windows, got $LASTEXITCODE" }

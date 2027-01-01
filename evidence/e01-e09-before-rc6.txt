@@ -1,0 +1,30 @@
+=== RUN   TestE01_OrdinaryTraceAlignment
+    e01_e09_regression_test.go:27: E01 FAIL: expected 0 unresolved events for aligned strace lines, got 3: [{PID:100 Syscall:access LexicalPath: ResolvedPath: AccessType:unresolved Success:false Errno: Unresolved:true Reason:malformed or truncated syscall line Deleted:false} {PID:100 Syscall:close LexicalPath: ResolvedPath: AccessType:unresolved Success:false Errno: Unresolved:true Reason:malformed or truncated syscall line Deleted:false} {PID:100 Syscall:vfork LexicalPath: ResolvedPath: AccessType:unresolved Success:false Errno: Unresolved:true Reason:malformed or truncated syscall line Deleted:false}]
+--- FAIL: TestE01_OrdinaryTraceAlignment (0.00s)
+=== RUN   TestE02_IncompleteCaptureFalselyComplete
+    e01_e09_regression_test.go:38: E02 FAIL: unmatched unfinished syscall followed by exit marker reported Complete=true
+--- FAIL: TestE02_IncompleteCaptureFalselyComplete (0.00s)
+=== RUN   TestE03_ChildLowerPIDInheritsParentCWD
+    e01_e09_regression_test.go:64: E03 FAIL: lower-PID child (100) did not inherit parent (500) cwd; events=[{PID:100 Syscall:openat LexicalPath:secret.txt ResolvedPath: AccessType:read Success:true Errno: Unresolved:true Reason:relative path without resolved cwd or dirfd Deleted:false} {PID:500 Syscall:chdir LexicalPath:/work/sub ResolvedPath:/work/sub AccessType:dir_change Success:true Errno: Unresolved:false Reason: Deleted:false}]
+--- FAIL: TestE03_ChildLowerPIDInheritsParentCWD (0.00s)
+=== RUN   TestE04_MissingChildTraceMarksIncomplete
+    e01_e09_regression_test.go:80: E04 FAIL: missing trace file for spawned child pid 501 reported Complete=true
+--- FAIL: TestE04_MissingChildTraceMarksIncomplete (0.00s)
+=== RUN   TestE05_FailedOracleLaunchIsInconclusive
+    e01_e09_regression_test.go:104: E05 FAIL: failed oracle launch yielded status=no_effect_observed (reason=no outcome change observed under empty-file mask: baseline/masked/restored=exit=0,oracle=127), want inconclusive
+--- FAIL: TestE05_FailedOracleLaunchIsInconclusive (0.00s)
+=== RUN   TestE06_OracleTimeoutIsInconclusive
+    e01_e09_regression_test.go:128: E06 FAIL: timed-out oracle yielded status=no_effect_observed (reason=no outcome change observed under empty-file mask: baseline/masked/restored=exit=0,oracle=124), want inconclusive
+--- FAIL: TestE06_OracleTimeoutIsInconclusive (0.75s)
+=== RUN   TestE07_NestedGitRootClassifiesTrackedFile
+    e01_e09_regression_test.go:159: E07 FAIL: nested git root file classified as [{ResolvedPath:/tmp/TestE07_NestedGitRootClassifiesTrackedFile1573555070/001/subpkg/tracked.txt LexicalAliases:[] AccessTypes:[read] Classification:untracked_project_file Explanation:Project file (no git index) Succeeded:true FailedOnly:false Errnos:[] Maskable:true MaskSkipReason: Deleted:false}], want tracked_project_file
+--- FAIL: TestE07_NestedGitRootClassifiesTrackedFile (0.01s)
+=== RUN   TestE08_IncompleteReportRejected
+    e01_e09_regression_test.go:171: E08 FAIL: incomplete report with only schema_version was accepted by ReadJSON
+--- FAIL: TestE08_IncompleteReportRejected (0.00s)
+=== RUN   TestE09_ReportReplacementPermissionsEnforces0600
+    e01_e09_regression_test.go:194: E09 FAIL: replaced report has mode 0644, want 0600
+--- FAIL: TestE09_ReportReplacementPermissionsEnforces0600 (0.00s)
+FAIL
+FAIL	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.770s
+FAIL
