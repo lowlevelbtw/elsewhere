@@ -14,15 +14,15 @@ jobs:
         # 1.27 / 1.26 = supported release toolchains; 1.19 = legacy compatibility only
         go-version: ["1.27", "1.26", "1.19"]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - name: Confirm exact candidate commit
+      - name: Check out exact public verification candidate
         shell: bash
         env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 https://github.com/lowlevelbtw/elsewhere.git .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go-version }}
@@ -44,15 +44,15 @@ jobs:
   test-linux-arm64:
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - name: Confirm exact candidate commit
+      - name: Check out exact public verification candidate
         shell: bash
         env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 https://github.com/lowlevelbtw/elsewhere.git .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27"
@@ -82,15 +82,15 @@ jobs:
             arch: amd64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - name: Confirm exact candidate commit
+      - name: Check out exact public verification candidate
         shell: bash
         env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 https://github.com/lowlevelbtw/elsewhere.git .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27"
@@ -138,15 +138,15 @@ jobs:
             arch: arm64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - name: Confirm exact candidate commit
+      - name: Check out exact public verification candidate
         shell: bash
         env:
+          VERIFY_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+        run: |
+          git clone --no-checkout --single-branch --branch "$VERIFY_REF" --depth 1 https://github.com/lowlevelbtw/elsewhere.git .
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git checkout --detach "$EXPECTED_HEAD"
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27"
