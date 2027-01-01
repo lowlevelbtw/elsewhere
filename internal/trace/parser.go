@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -39,10 +40,10 @@ type Event struct {
 
 // ParseSummary aggregates parsed events and trace completeness diagnostics.
 type ParseSummary struct {
-	Events           []Event  `json:"events"`
-	ProcessCount     int      `json:"process_count"`
-	Complete         bool     `json:"complete"`
-	Truncated        bool     `json:"truncated"`
+	Events                 []Event  `json:"events"`
+	ProcessCount           int      `json:"process_count"`
+	Complete               bool     `json:"complete"`
+	Truncated              bool     `json:"truncated"`
 	UnresolvedCount        int      `json:"unresolved_count"`
 	UnsupportedCount       int      `json:"unsupported_count"`
 	NonFileDescriptorCount int      `json:"non_file_descriptor_count,omitempty"`
@@ -714,18 +715,19 @@ func resolveBaseDir(dirFD int, dirAnnot string, isATFD bool, cwd string, fdTable
 	return ""
 }
 
+// Trace records describe Linux paths regardless of the report host OS.
 func resolvePath(lex, baseDir, retAnnot string) (string, bool, string) {
 	if retAnnot != "" && strings.HasPrefix(retAnnot, "/") {
-		return filepath.Clean(retAnnot), false, ""
+		return path.Clean(retAnnot), false, ""
 	}
 	if lex == "" {
 		return "", true, "empty path"
 	}
 	if strings.HasPrefix(lex, "/") {
-		return filepath.Clean(lex), false, ""
+		return path.Clean(lex), false, ""
 	}
 	if baseDir != "" && strings.HasPrefix(baseDir, "/") {
-		return filepath.Clean(filepath.Join(baseDir, lex)), false, ""
+		return path.Join(baseDir, lex), false, ""
 	}
 	return "", true, "relative path without resolved cwd or dirfd"
 }

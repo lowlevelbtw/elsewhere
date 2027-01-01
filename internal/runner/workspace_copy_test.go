@@ -14,6 +14,12 @@ import (
 func TestIsWithinRoot_BoundaryCases(t *testing.T) {
 	root := t.TempDir()
 	inside := filepath.Join(root, "sub", "config.txt")
+	if err := os.MkdirAll(filepath.Dir(inside), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(inside, []byte("fixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if rel, err := IsWithinRoot(root, inside); err != nil || rel != filepath.Join("sub", "config.txt") {
 		t.Fatalf("expected %q within %q, got rel=%q err=%v", inside, root, rel, err)
 	}
@@ -21,8 +27,18 @@ func TestIsWithinRoot_BoundaryCases(t *testing.T) {
 		t.Fatalf("expected root directory itself not to be treated as a contained file")
 	}
 	sibling := root + "2"
+	if err := os.Mkdir(sibling, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sibling) })
+	if err := os.WriteFile(filepath.Join(sibling, "config.txt"), []byte("sibling"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := IsWithinRoot(root, filepath.Join(sibling, "config.txt")); err == nil {
 		t.Fatalf("expected sibling prefix %q not to be within %q", sibling, root)
+	}
+	if _, err := IsWithinRoot(root, filepath.Join(root, "missing.txt")); err == nil {
+		t.Fatal("expected missing candidate to be rejected")
 	}
 }
 

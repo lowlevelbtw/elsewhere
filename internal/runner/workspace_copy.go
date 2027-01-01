@@ -34,22 +34,26 @@ type workspaceUnsupportedError struct {
 func (e *workspaceUnsupportedError) Error() string { return e.msg }
 
 // IsWithinRoot reports whether targetPath is strictly inside projectRoot
-// after canonical symlink resolution.
+// after canonical symlink resolution. Both inputs must exist.
 func IsWithinRoot(projectRoot, targetPath string) (string, error) {
 	absRoot, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return "", fmt.Errorf("resolve project root: %w", err)
 	}
-	if canonRoot, err := filepath.EvalSymlinks(absRoot); err == nil {
-		absRoot = canonRoot
+	canonRoot, err := filepath.EvalSymlinks(absRoot)
+	if err != nil {
+		return "", fmt.Errorf("resolve project root symlinks: %w", err)
 	}
+	absRoot = canonRoot
 	absTarget, err := filepath.Abs(targetPath)
 	if err != nil {
 		return "", fmt.Errorf("resolve candidate: %w", err)
 	}
-	if canonTarget, err := filepath.EvalSymlinks(absTarget); err == nil {
-		absTarget = canonTarget
+	canonTarget, err := filepath.EvalSymlinks(absTarget)
+	if err != nil {
+		return "", fmt.Errorf("resolve candidate symlinks: %w", err)
 	}
+	absTarget = canonTarget
 	rel, err := filepath.Rel(absRoot, absTarget)
 	if err != nil {
 		return "", fmt.Errorf("compute relative path: %w", err)

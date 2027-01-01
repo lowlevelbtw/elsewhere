@@ -26,6 +26,7 @@ var (
 	procConvertStringSDToSDW = modAdvapi32.NewProc("ConvertStringSecurityDescriptorToSecurityDescriptorW")
 	procConvertSDToStringSDW = modAdvapi32.NewProc("ConvertSecurityDescriptorToStringSecurityDescriptorW")
 	procGetSecurityDescDacl  = modAdvapi32.NewProc("GetSecurityDescriptorDacl")
+	procGetAce               = modAdvapi32.NewProc("GetAce")
 	procSetNamedSecurityInfo = modAdvapi32.NewProc("SetNamedSecurityInfoW")
 	procGetNamedSecurityInfo = modAdvapi32.NewProc("GetNamedSecurityInfoW")
 	procMoveFileExW          = modKernel32.NewProc("MoveFileExW")
@@ -221,7 +222,45 @@ func VerifyPrivateFilePermissions(path string) error {
 
 	utf16Buf := unsafe.Slice(strPtr, int(strLen))
 	sddl := syscall.UTF16ToString(utf16Buf)
-	return parseAndVerifyOwnerOnlySDDL(sddl, sidStr)
+	if _, err := parseOwnerOnlySDDL(sddl); err != nil {
+		return err
+	}
+	// SDDL may serialize a real user SID as a well-known alias. Read the
+	// actual trustee from the verified single ACE rather than guessing aliases.
+	var daclPresent int32
+	var dacl uintptr
+	var daclDefaulted int32
+	r1, _, callErr = procGetSecurityDescDacl.Call(sd,
+		uintptr(unsafe.Pointer(&daclPresent)), uintptr(unsafe.Pointer(&dacl)),
+		uintptr(unsafe.Pointer(&daclDefaulted)))
+	if r1 == 0 || daclPresent == 0 || dacl == 0 {
+		return fmt.Errorf("GetSecurityDescriptorDacl: %w", callErr)
+	}
+	var ace unsafe.Pointer
+	r1, _, callErr = procGetAce.Call(dacl, 0, uintptr(unsafe.Pointer(&ace)))
+	if r1 == 0 || ace == nil {
+		return fmt.Errorf("GetAce: %w", callErr)
+	}
+	// ACCESS_ALLOWED_ACE header, access mask and the start of the inline SID.
+	type allowedACE struct {
+		Type     uint8
+		Flags    uint8
+		Size     uint16
+		Mask     uint32
+		SidStart uint32
+	}
+	a := (*allowedACE)(ace)
+	if a.Type != 0 || a.Flags != 0 || a.Mask != 0x1f01ff || a.Size < 16 {
+		return fmt.Errorf("unexpected native owner ACE")
+	}
+	actualSID, err := (*syscall.SID)(unsafe.Pointer(&a.SidStart)).String()
+	if err != nil {
+		return fmt.Errorf("read native owner SID: %w", err)
+	}
+	if actualSID != sidStr {
+		return fmt.Errorf("Windows ACE grants access to %q, expected current user SID %q", actualSID, sidStr)
+	}
+	return nil
 }
 
 // seedPermissiveFileForTest creates a file on Windows with a genuinely permissive

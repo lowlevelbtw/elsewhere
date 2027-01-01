@@ -60,8 +60,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y strace bubblewrap python3 git gcc
-      - name: Preflight doctor check
-        run: go run ./cmd/elsewhere doctor
+      - name: Confirm native ARM64 and run portable checks
+        run: |
+          test "$(go env GOARCH)" = arm64
+          go vet ./...
+          go test -count=1 ./internal/report ./internal/trace ./internal/classify
+          go test -count=1 -run "TestIsWithinRoot_|TestCopyWorkspaceTree_|TestRunWorkspaceCopy_" ./internal/runner
+          go test -count=1 -run "TestWorkspaceCopy_|TestSubcommandHelpExitsZero|TestCrossPlatform_ReportUnicodeAndWindowsPaths" ./cmd/elsewhere
+      - name: Preflight doctor check (full Linux backend)
+        run: go run ./cmd/elsewhere doctor --json
       - name: Vet
         run: go vet ./...
       - name: Unit and integration tests
