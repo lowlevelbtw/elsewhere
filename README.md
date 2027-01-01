@@ -10,14 +10,15 @@ ELSEWHERE (`github.com/lowlevelbtw/elsewhere`) is a local-first CLI (Go standard
 | Platform | Tier | Verification Status |
 |---|---|---|
 | **Linux `x86-64`** | Full (`doctor`, `audit`, `verify`, `report`) | **Verified natively** (READY) |
-| **Linux `ARM64` & WSL2** | Full (Linux backend) | Cross-compiled / **Unverified natively** (HOLD) |
-| **macOS (`arm64`/`amd64`) & Windows (`amd64`/`arm64`)** | Portable `verify --workspace-copy` (project-local regular files) + `report`; fail-closed `doctor`/`audit`/default `verify` | Cross-compiled + CI-wired / **Unverified on native hardware** (HOLD) |
+| **Linux `ARM64`** | Portable `verify --workspace-copy` + `report`; full Linux backend requires a ready host | **Portable native tests passed**; full isolation not verified |
+| **WSL2** | Linux backend on a compatible host | **Not verified** |
+| **macOS (`arm64`/`amd64`) & Windows (`amd64`/`arm64`)** | Portable `verify --workspace-copy` (project-local regular files) + `report`; fail-closed `doctor`/`audit`/default `verify` | **Native CI passed on all four targets** |
 | **Android / iOS / ChromeOS** | **Unsupported** | Excluded |
 
 See `docs/platform-support-matrix.md` for official OS versions, feasibility details, reproducible builds, and install/uninstall steps.
 
 ## Requirements
-- **Linux `x86_64`** with unprivileged `ptrace` and user/network namespaces (`elsewhere doctor` exits `0` with `ready=true`)
+- **Full Linux audit/verify:** Linux with unprivileged `ptrace` and user/network namespaces (`elsewhere doctor` exits `0` with `ready=true`)
 - **Go (primary / release binaries)**: Supported Go **`1.27.5`** or **`1.26.12`** (verified clean-room on `go1.27.5 linux/amd64`; `go 1.19` in `go.mod` is **legacy compatibility only**)
 - **`strace`** `5.10+` (verified on `6.1`)
 - **`bubblewrap`** (`bwrap`) `0.8+` (verified on `0.8.0`)
