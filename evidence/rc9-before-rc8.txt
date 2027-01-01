@@ -1,0 +1,14 @@
+=== RUN   TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected
+    rc9_gap1_regression_test.go:51: RC9-G1 FAIL: ReadJSON accepted definitive experiment with abnormal phase exit_code=-1
+--- FAIL: TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected (0.00s)
+=== RUN   TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected
+    rc9_gap1_regression_test.go:96: RC9-G2 FAIL: ReadJSON accepted definitive experiment with policy.oracle_configured=true but missing phase oracle_code
+--- FAIL: TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected (0.00s)
+=== RUN   TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected
+    rc9_gap1_regression_test.go:141: RC9-G3 FAIL: ReadJSON accepted definitive experiment status despite trace_completeness.complete=false
+--- FAIL: TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected (0.00s)
+=== RUN   TestRC9_PositiveControls_ValidReportsAndRenderPaths
+--- PASS: TestRC9_PositiveControls_ValidReportsAndRenderPaths (0.00s)
+FAIL
+FAIL	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.006s
+FAIL

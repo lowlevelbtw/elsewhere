@@ -1,0 +1,13 @@
+=== RUN   TestRC9_CollectionTraceByteBudgetStopsWorkloadEarly
+    rc9_collection_budget_test.go:65: collection byte budget actively stopped 10s workload in 23.817195ms (truncated=true, complete=false, exit=3)
+--- PASS: TestRC9_CollectionTraceByteBudgetStopsWorkloadEarly (0.04s)
+=== RUN   TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected
+--- PASS: TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected (0.00s)
+=== RUN   TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected
+--- PASS: TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected (0.00s)
+=== RUN   TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected
+--- PASS: TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected (0.00s)
+=== RUN   TestRC9_PositiveControls_ValidReportsAndRenderPaths
+--- PASS: TestRC9_PositiveControls_ValidReportsAndRenderPaths (0.00s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.047s

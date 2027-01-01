@@ -1,0 +1,125 @@
+$ elsewhere doctor
+ELSEWHERE doctor (linux/amd64, Linux 6.12.105+ x86_64)
+  Go:     go1.27.5
+  strace: /usr/bin/strace (strace -- version 6.1, flags_ok=true)
+  bwrap:  /usr/bin/bwrap (bubblewrap 0.8.0)
+  git:    /usr/bin/git (git version 2.39.5)
+  Probes: strace=true bwrap=true net_unshare=true mask=true original_intact=true
+  Ready:  true
+exit=0
+
+$ elsewhere audit --root ./testdata/fixtures --output evidence/sample-audit.json -- /bin/sh ./demo_workload.sh
+ELSEWHERE v1.1.0-rc.5 (schema 1.0)
+Workload: wl-2b1a2d640e56 | Platform: linux/amd64 | Mode: audit
+Overall Status: observed
+Reason: audit observed runtime file accesses without masking reruns
+Trace: complete=true truncated=false processes=4 events=135 unresolved=0
+
+Observed Candidates (20):
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/dirname (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT> (read/meta, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/demo_workload.sh (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/optional_cache.txt (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/required_config.txt (read/meta, maskable=true)
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+exit=0
+
+$ elsewhere verify --root ./testdata/fixtures --candidate ./testdata/fixtures/required_config.txt --confirm-rerun --output evidence/sample-verify-required.json --html evidence/sample-verify-required.html -- /bin/sh ./demo_workload.sh
+ELSEWHERE v1.1.0-rc.5 (schema 1.0)
+Workload: wl-2b1a2d640e56 | Platform: linux/amd64 | Mode: verify
+Overall Status: confirmed_behavioral_dependence
+Reason: at least one candidate showed repeatable behavioral dependence under verified masking
+Trace: complete=true truncated=false processes=4 events=135 unresolved=0
+
+Observed Candidates (20):
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/dirname (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT> (read/meta, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/demo_workload.sh (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/optional_cache.txt (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/required_config.txt (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/required_config.txt | status=confirmed_behavioral_dependence | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: repeatable outcome change under verified empty-file mask: baseline/restored=exit=0, masked B1/B2=exit=1
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+exit=1
+
+$ elsewhere verify --root ./testdata/fixtures --candidate ./testdata/fixtures/optional_cache.txt --confirm-rerun --output evidence/sample-verify-optional.json -- /bin/sh ./demo_workload.sh
+ELSEWHERE v1.1.0-rc.5 (schema 1.0)
+Workload: wl-2b1a2d640e56 | Platform: linux/amd64 | Mode: verify
+Overall Status: no_effect_observed
+Reason: no behavioral change observed under verified empty-file masking for this workload
+Trace: complete=true truncated=false processes=4 events=135 unresolved=0
+
+Observed Candidates (20):
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] <HOME>/go-sdk/go1.27.5/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /opt/spark/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/bun/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/cargo/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/deno/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/go-path/bin/dirname (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/cat (failed-lookup, maskable=false)
+  [external_user_file] /usr/local/sbin/dirname (failed-lookup, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT> (read/meta, maskable=false)
+  [project_file_git_unavailable] <PROJECT_ROOT>/demo_workload.sh (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/optional_cache.txt (read/meta, maskable=true)
+  [project_file_git_unavailable] <PROJECT_ROOT>/required_config.txt (read/meta, maskable=true)
+
+Verification Experiments (1):
+  exp-001 | <PROJECT_ROOT>/optional_cache.txt | status=no_effect_observed | intact=true
+    Intervention: ro_bind_empty_file
+    Reason: no outcome change observed under empty-file mask: baseline/masked/restored=exit=0
+
+Limitations:
+  - Observed file access is not proof of behavioral dependence without a matched verification experiment.
+  - Portability risk is a separate interpretation from behavioral dependence.
+  - Read-only host mounts inside Bubblewrap do not provide a confidentiality boundary against hostile code.
+exit=0
+

@@ -1,0 +1,14 @@
+=== ELSEWHERE v1.1.0-rc.5 Cross-Platform Build & Test-Compile Receipt ===
+Build Host: Linux ace 6.12.105+ #1 SMP Sat Sep 19 19:37:41 UTC 2026 x86_64 GNU/Linux
+Go: go version go1.27.5 linux/amd64
+NOTE: Cross-compilation verifies compilation only; non-linux/amd64 targets remain HOLD until native CI/hardware execution.
+
+cf60a7b088b43067485a2417a47f98d3fcab48192414dc8f2a9fd9874dcd76cf  /tmp/rc5-xbuild/elsewhere-linux-amd64
+2967e2b5f7794577a4162fe005cac4083e2d504515327ace41260e94f952e965  /tmp/rc5-xbuild/elsewhere-linux-arm64
+34d8ca577b1f5cf61bb780ae264f0a9a67b2a2f21b3c871692f324860f989a35  /tmp/rc5-xbuild/elsewhere-darwin-amd64
+870fab8cef16adaeba3117289247d2161dfc0e688a3418bf88bd52beabf7b3b2  /tmp/rc5-xbuild/elsewhere-darwin-arm64
+48004f51fbdb9ab92caa030f6a049346012a7e53871592060699c284b6cd8e6a  /tmp/rc5-xbuild/elsewhere-windows-amd64.exe
+94e460840c0f6674c924d791546737f8c0ef76fa649d8db9b805e75dd6b45e82  /tmp/rc5-xbuild/elsewhere-windows-arm64.exe
+
+Reproducible cross-builds: 6/6 PASS
+Cross-target test compiles: 36/36 PASS

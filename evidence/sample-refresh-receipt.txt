@@ -1,0 +1,4 @@
+=== RUN   TestRefreshEvidenceSamples
+--- PASS: TestRefreshEvidenceSamples (0.22s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.221s

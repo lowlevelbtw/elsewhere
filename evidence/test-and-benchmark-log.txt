@@ -1,0 +1,210 @@
+=== ELSEWHERE v1.1.0-rc.5 Supported Host Verification Receipt ===
+Date: 2027-01-01T07:32:01Z
+Host: Linux ace 6.12.105+ #1 SMP Sat Sep 19 19:37:41 UTC 2026 x86_64 GNU/Linux
+Go: go version go1.27.5 linux/amd64
+strace: strace -- version 6.1
+bwrap: bubblewrap 0.8.0
+git: git version 2.39.5
+python3: Python 3.11.2
+gcc: gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+
+--- go clean -cache ---
+exit=0
+
+--- go vet ./... (linux/amd64, darwin/arm64, windows/amd64) ---
+vet_all_3_os=PASS
+
+--- go test -count=1 -v ./... ---
+=== RUN   TestCrossPlatform_ReportUnicodeAndWindowsPaths
+--- PASS: TestCrossPlatform_ReportUnicodeAndWindowsPaths (0.00s)
+=== RUN   TestCrossPlatform_DoctorPlatformContract
+--- PASS: TestCrossPlatform_DoctorPlatformContract (0.02s)
+=== RUN   TestCrossPlatform_UnsupportedAuditAndVerifyRejectBeforeWorkload
+--- PASS: TestCrossPlatform_UnsupportedAuditAndVerifyRejectBeforeWorkload (0.00s)
+=== RUN   TestCrossPlatform_ClassifyUnicodeAndSpaces
+--- PASS: TestCrossPlatform_ClassifyUnicodeAndSpaces (0.00s)
+=== RUN   TestE01_OrdinaryTraceAlignment
+--- PASS: TestE01_OrdinaryTraceAlignment (0.00s)
+=== RUN   TestE02_IncompleteCaptureFalselyComplete
+--- PASS: TestE02_IncompleteCaptureFalselyComplete (0.00s)
+=== RUN   TestE03_ChildPIDOrderIndependent
+=== RUN   TestE03_ChildPIDOrderIndependent/child_lower_pid
+=== RUN   TestE03_ChildPIDOrderIndependent/child_higher_pid
+--- PASS: TestE03_ChildPIDOrderIndependent (0.00s)
+    --- PASS: TestE03_ChildPIDOrderIndependent/child_lower_pid (0.00s)
+    --- PASS: TestE03_ChildPIDOrderIndependent/child_higher_pid (0.00s)
+=== RUN   TestE04_MissingChildTraceMarksIncomplete
+--- PASS: TestE04_MissingChildTraceMarksIncomplete (0.00s)
+=== RUN   TestE05_FailedOracleLaunchIsInconclusive
+--- PASS: TestE05_FailedOracleLaunchIsInconclusive (0.00s)
+=== RUN   TestE06_OracleTimeoutIsInconclusive
+--- PASS: TestE06_OracleTimeoutIsInconclusive (0.16s)
+=== RUN   TestE07_NestedGitRootAndEmptyIndex
+--- PASS: TestE07_NestedGitRootAndEmptyIndex (0.02s)
+=== RUN   TestE08_IncompleteReportRejected
+--- PASS: TestE08_IncompleteReportRejected (0.00s)
+=== RUN   TestE09_ReportReplacementPermissionsEnforces0600
+--- PASS: TestE09_ReportReplacementPermissionsEnforces0600 (0.00s)
+=== RUN   TestGateB_BoundedTraceResourceMeasurement
+=== RUN   TestGateB_BoundedTraceResourceMeasurement/Cap4KiB
+    gate_b_resource_test.go:73: runner[Cap4KiB]: cap=4096 B, final_logical_bytes=7667 B, overshoot=+3571 B, duration=17.038105ms, truncated=true, runner_tmp_cleaned=true
+    gate_b_resource_test.go:101: cli[Cap4KiB]: cap=4096 B, elapsed=19.180083ms, status=inconclusive, truncated=true, complete=false, exit=3
+=== RUN   TestGateB_BoundedTraceResourceMeasurement/Cap64KiB
+    gate_b_resource_test.go:73: runner[Cap64KiB]: cap=65536 B, final_logical_bytes=74906 B, overshoot=+9370 B, duration=31.99855ms, truncated=true, runner_tmp_cleaned=true
+    gate_b_resource_test.go:101: cli[Cap64KiB]: cap=65536 B, elapsed=38.271095ms, status=inconclusive, truncated=true, complete=false, exit=3
+--- PASS: TestGateB_BoundedTraceResourceMeasurement (0.13s)
+    --- PASS: TestGateB_BoundedTraceResourceMeasurement/Cap4KiB (0.04s)
+    --- PASS: TestGateB_BoundedTraceResourceMeasurement/Cap64KiB (0.07s)
+=== RUN   TestCLIDoctorAuditVerifyReportAndExitCodes
+--- PASS: TestCLIDoctorAuditVerifyReportAndExitCodes (1.10s)
+=== RUN   TestCLIEndToEndTrackedFailedTruncationIsolationAndEscaping
+--- PASS: TestCLIEndToEndTrackedFailedTruncationIsolationAndEscaping (0.11s)
+=== RUN   TestRefreshEvidenceSamples
+    main_test.go:317: set ELSEWHERE_REFRESH_EVIDENCE=1 to regenerate live evidence samples
+--- SKIP: TestRefreshEvidenceSamples (0.00s)
+=== RUN   TestR01_MalformedSyscallRecordMarksIncomplete
+--- PASS: TestR01_MalformedSyscallRecordMarksIncomplete (0.00s)
+=== RUN   TestR02_UnresolvedChdirInvalidatesCachedCWD
+--- PASS: TestR02_UnresolvedChdirInvalidatesCachedCWD (0.00s)
+=== RUN   TestR03_EmptyLexicalPathPreservedOnDirfdMetadata
+--- PASS: TestR03_EmptyLexicalPathPreservedOnDirfdMetadata (0.00s)
+=== RUN   TestR04_AbnormalOracleTerminationIsInconclusive
+--- PASS: TestR04_AbnormalOracleTerminationIsInconclusive (0.00s)
+=== RUN   TestR05_SymlinkClassificationOrderIndependent
+--- PASS: TestR05_SymlinkClassificationOrderIndependent (0.00s)
+=== RUN   TestR06_DeletedObservationNotMaskable
+--- PASS: TestR06_DeletedObservationNotMaskable (0.00s)
+=== RUN   TestR07_GitUnavailableDistinctFromUntracked
+--- PASS: TestR07_GitUnavailableDistinctFromUntracked (0.00s)
+=== RUN   TestR08_NegativeAndContradictoryTraceCountsRejected
+--- PASS: TestR08_NegativeAndContradictoryTraceCountsRejected (0.00s)
+=== RUN   TestR09_AbsentRequiredArraysRejected
+--- PASS: TestR09_AbsentRequiredArraysRejected (0.00s)
+=== RUN   TestR10_DefinitiveExperimentRequiresMatchedPhasesAndIntegrity
+--- PASS: TestR10_DefinitiveExperimentRequiresMatchedPhasesAndIntegrity (0.00s)
+=== RUN   TestR11_OraclePreservesQuotedEmptyArgument
+--- PASS: TestR11_OraclePreservesQuotedEmptyArgument (0.00s)
+=== RUN   TestR12_OracleRejectsMalformedTrailingEscape
+--- PASS: TestR12_OracleRejectsMalformedTrailingEscape (0.00s)
+=== RUN   TestR13_ReportSubcommandRejectsExtraPositionalArgs
+--- PASS: TestR13_ReportSubcommandRejectsExtraPositionalArgs (0.00s)
+=== RUN   TestR14_StdoutJSONEnforcesReportSizeCap
+--- PASS: TestR14_StdoutJSONEnforcesReportSizeCap (0.12s)
+=== RUN   TestSubcommandHelpExitsZero
+--- PASS: TestSubcommandHelpExitsZero (0.00s)
+=== RUN   TestSection3_CandidateCapAndAbbreviatedPathAndSubsecondPolicy
+--- PASS: TestSection3_CandidateCapAndAbbreviatedPathAndSubsecondPolicy (0.05s)
+=== RUN   TestSectionB_ConflictingOracleFlagsRejected
+--- PASS: TestSectionB_ConflictingOracleFlagsRejected (0.00s)
+=== RUN   TestSectionB_TraceBudgetEnforcedBeforePrepass
+--- PASS: TestSectionB_TraceBudgetEnforcedBeforePrepass (0.00s)
+=== RUN   TestSectionB_QuotedFilenameInAngleAnnotation
+--- PASS: TestSectionB_QuotedFilenameInAngleAnnotation (0.00s)
+=== RUN   TestSectionB_ExperimentAcceptanceGaps
+=== RUN   TestSectionB_ExperimentAcceptanceGaps/B1_B2_Disagreement
+=== RUN   TestSectionB_ExperimentAcceptanceGaps/OriginalFileIntegrityFailure
+=== RUN   TestSectionB_ExperimentAcceptanceGaps/SharedBaselineProvenance
+--- PASS: TestSectionB_ExperimentAcceptanceGaps (0.00s)
+    --- PASS: TestSectionB_ExperimentAcceptanceGaps/B1_B2_Disagreement (0.00s)
+    --- PASS: TestSectionB_ExperimentAcceptanceGaps/OriginalFileIntegrityFailure (0.00s)
+    --- PASS: TestSectionB_ExperimentAcceptanceGaps/SharedBaselineProvenance (0.00s)
+=== RUN   TestSectionB_DoctorReadinessInvariant
+--- PASS: TestSectionB_DoctorReadinessInvariant (0.02s)
+=== RUN   TestSectionB_EmptyGitIndexVsNonRepo
+--- PASS: TestSectionB_EmptyGitIndexVsNonRepo (0.01s)
+=== RUN   TestSectionB_SubagentAuditHardening
+--- PASS: TestSectionB_SubagentAuditHardening (0.00s)
+=== RUN   TestRC9_CollectionTraceByteBudgetStopsWorkloadEarly
+    rc9_collection_budget_test.go:65: collection byte budget actively stopped 10s workload in 18.680102ms (truncated=true, complete=false, exit=3)
+--- PASS: TestRC9_CollectionTraceByteBudgetStopsWorkloadEarly (0.04s)
+=== RUN   TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected
+--- PASS: TestRC9_G1_DefinitiveExperimentWithAbnormalPhaseExitRejected (0.00s)
+=== RUN   TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected
+--- PASS: TestRC9_G2_DefinitiveExperimentMissingRequiredOracleObservationsRejected (0.00s)
+=== RUN   TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected
+--- PASS: TestRC9_G3_DefinitiveExperimentDespiteIncompleteTraceRejected (0.00s)
+=== RUN   TestRC9_PositiveControls_ValidReportsAndRenderPaths
+--- PASS: TestRC9_PositiveControls_ValidReportsAndRenderPaths (0.00s)
+=== RUN   TestWorkspaceCopyHelperProcess
+--- PASS: TestWorkspaceCopyHelperProcess (0.00s)
+=== RUN   TestWorkspaceCopy_EndToEndRequiredOptionalExternalAndPrivacy
+--- PASS: TestWorkspaceCopy_EndToEndRequiredOptionalExternalAndPrivacy (0.03s)
+=== RUN   TestWorkspaceCopy_OracleEvaluatesExperimentalWorkspaceBeforeCleanup
+--- PASS: TestWorkspaceCopy_OracleEvaluatesExperimentalWorkspaceBeforeCleanup (0.03s)
+=== RUN   TestWorkspaceCopy_RejectsSymlinkAndSnapshotDriftAndCleanupFailure
+--- PASS: TestWorkspaceCopy_RejectsSymlinkAndSnapshotDriftAndCleanupFailure (0.00s)
+=== RUN   TestWorkspaceCopy_ReportValidationPreservesLinuxStrictness
+--- PASS: TestWorkspaceCopy_ReportValidationPreservesLinuxStrictness (0.00s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	1.852s
+=== RUN   TestClassifyTrackedUntrackedExternalFailedSymlink
+--- PASS: TestClassifyTrackedUntrackedExternalFailedSymlink (0.01s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/internal/classify	0.015s
+=== RUN   TestVerifyRequiredOptionalExternalSymlinkAndNonzeroBaseline
+--- PASS: TestVerifyRequiredOptionalExternalSymlinkAndNonzeroBaseline (0.16s)
+=== RUN   TestVerifyInconclusiveCases
+--- PASS: TestVerifyInconclusiveCases (0.35s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/internal/experiment	0.514s
+=== RUN   TestWritePrivateFile_CreateReplaceCleanupAndErrorHandling
+--- PASS: TestWritePrivateFile_CreateReplaceCleanupAndErrorHandling (0.00s)
+=== RUN   TestParseAndVerifyOwnerOnlySDDL
+--- PASS: TestParseAndVerifyOwnerOnlySDDL (0.00s)
+=== RUN   TestSecretRedactionAndMaliciousEscaping
+--- PASS: TestSecretRedactionAndMaliciousEscaping (0.00s)
+=== RUN   TestReportSizeCapAndSchemaValidation
+--- PASS: TestReportSizeCapAndSchemaValidation (0.00s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/internal/report	0.008s
+=== RUN   TestDoctorAndReadOnlyHostProtection
+--- PASS: TestDoctorAndReadOnlyHostProtection (0.04s)
+=== RUN   TestValidateMaskTargetRejectsNonRegularVirtualAndHardlinks
+--- PASS: TestValidateMaskTargetRejectsNonRegularVirtualAndHardlinks (0.00s)
+=== RUN   TestExtractBwrapFailure
+--- PASS: TestExtractBwrapFailure (0.00s)
+=== RUN   TestRunIsolatedBwrapFailureSetsMaskError
+--- PASS: TestRunIsolatedBwrapFailureSetsMaskError (0.00s)
+=== RUN   TestIsWithinRoot_BoundaryCases
+--- PASS: TestIsWithinRoot_BoundaryCases (0.00s)
+=== RUN   TestCopyWorkspaceTree_RejectsSymlinksAndPreservesOriginal
+--- PASS: TestCopyWorkspaceTree_RejectsSymlinksAndPreservesOriginal (0.00s)
+=== RUN   TestRunWorkspaceCopy_AfterRunInspectsLiveWorkspaceBeforeCleanup
+--- PASS: TestRunWorkspaceCopy_AfterRunInspectsLiveWorkspaceBeforeCleanup (0.00s)
+=== RUN   TestRunWorkspaceCopy_FailedCleanupReportedConservatively
+--- PASS: TestRunWorkspaceCopy_FailedCleanupReportedConservatively (0.00s)
+=== RUN   TestRunWorkspaceCopy_ResourceLimitsAndCancellation
+--- PASS: TestRunWorkspaceCopy_ResourceLimitsAndCancellation (0.00s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/internal/runner	0.056s
+=== RUN   TestParseChdirAndDirfdAndEscapes
+--- PASS: TestParseChdirAndDirfdAndEscapes (0.00s)
+=== RUN   TestParseNegativeUnsupportedAndUnresolved
+--- PASS: TestParseNegativeUnsupportedAndUnresolved (0.00s)
+=== RUN   TestParseTruncationDetection
+--- PASS: TestParseTruncationDetection (0.00s)
+=== RUN   TestParseProcessInheritanceCloneCwdAndFD
+--- PASS: TestParseProcessInheritanceCloneCwdAndFD (0.00s)
+=== RUN   TestParseAlignedPaddingAndPseudoFDs
+--- PASS: TestParseAlignedPaddingAndPseudoFDs (0.00s)
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/internal/trace	0.003s
+
+--- go test -count=1 -race ./... ---
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	22.749s
+ok  	github.com/lowlevelbtw/elsewhere/internal/classify	1.084s
+ok  	github.com/lowlevelbtw/elsewhere/internal/experiment	1.795s
+ok  	github.com/lowlevelbtw/elsewhere/internal/report	1.074s
+ok  	github.com/lowlevelbtw/elsewhere/internal/runner	3.177s
+ok  	github.com/lowlevelbtw/elsewhere/internal/trace	1.031s
+
+--- Benchmarks (-benchtime=5x) ---
+goos: linux
+goarch: amd64
+pkg: github.com/lowlevelbtw/elsewhere/cmd/elsewhere
+cpu: Intel(R) Xeon(R) Platinum 8481C
+BenchmarkUntracedIsolated-2     	       5	  13836618 ns/op
+BenchmarkAuditTraceOverhead-2   	       5	  29325946 ns/op	      1391 report_bytes/op
+BenchmarkVerifyMatched5Run-2    	       5	  80692915 ns/op	      3186 report_bytes/op
+PASS
+ok  	github.com/lowlevelbtw/elsewhere/cmd/elsewhere	0.809s
